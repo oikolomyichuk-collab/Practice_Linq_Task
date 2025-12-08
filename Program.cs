@@ -226,13 +226,30 @@ namespace Practice_Linq
             //Query 8: Перетворити всі матчі Євро-2012 (UEFA Euro), які відбулися в Україні, на матчі з наступними властивостями:
             // MatchYear - рік матчу, Team1 - назва приймаючої команди, Team2 - назва гостьової команди, Goals - сума всіх голів за матч
 
-            var selectedGames = games; // допиши запит
+            var selectedGames = games // допиши запит
+                .Where(g =>
+                    g.Tournament == "UEFA Euro" &&
+                    g.Date.Year == 2012 &&
+                    g.Country == "Ukraine")
+                .Select(g => new
+                {
+                    MatchYear = g.Date.Year,
+                    Team1 = g.Home_team,
+                    Team2 = g.Away_team,
+                    Goals = g.Home_score + g.Away_score
+                })
+                .OrderBy(m => m.Team1)
+                .ThenBy(m => m.Team2);
 
 
             // Результат
             Console.WriteLine("\n======================== QUERY 8 ========================");
 
             //foreach
+            foreach (var m in selectedGames)
+            {
+                Console.WriteLine($"{m.MatchYear}: {m.Team1} - {m.Team2}, Goals = {m.Goals}");
+            }
 
         }
 
