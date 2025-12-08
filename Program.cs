@@ -74,13 +74,22 @@ namespace Practice_Linq
         {
             //Query 2: Вивести Friendly матчі збірної Італії, які вона провела з 2020 року.  
 
-            var selectedGames = games; // допиши запит
-                
+            var selectedGames = games // допиши запит
+                .Where(g =>
+                    g.Tournament == "Friendly" &&
+                    g.Date.Year >= 2020 &&
+                    (g.Home_team == "Italy" || g.Away_team == "Italy"))
+                .OrderBy(g => g.Date);
+
 
             // Результат
             Console.WriteLine("\n======================== QUERY 2 ========================");
 
             //foreach
+            foreach (var g in selectedGames)
+            {
+                Console.WriteLine($"{g.Date:yyyy-MM-dd}: {g.Home_team} {g.Home_score} - {g.Away_score} {g.Away_team} ({g.City}, {g.Country})");
+            }
 
         }
 
