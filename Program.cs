@@ -172,13 +172,21 @@ namespace Practice_Linq
             //Query 6: Вивести всі матчі останнього чемпіоната світу з футболу (FIFA World Cup), починаючи з чвертьфіналів (тобто останні 8 матчів).
             //Матчі мають відображатися від фіналу до чвертьфіналів (тобто у зворотній послідовності).
 
-            var selectedGames = games; // допиши запит
+            var selectedGames = games // допиши запит
+                .Where(g => g.Tournament == "FIFA World Cup" && g.Date.Year == 2022)
+                .OrderByDescending(g => g.Date)
+                .ThenByDescending(g => g.Home_score + g.Away_score)
+                .Take(8);
 
 
             // Результат
             Console.WriteLine("\n======================== QUERY 6 ========================");
 
             //foreach
+            foreach (var g in selectedGames)
+            {
+                Console.WriteLine($"{g.Date:yyyy-MM-dd}: {g.Home_team} {g.Home_score} - {g.Away_score} {g.Away_team} ({g.City}, {g.Country})");
+            }
 
         }
 
