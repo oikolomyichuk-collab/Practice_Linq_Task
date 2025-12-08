@@ -195,13 +195,29 @@ namespace Practice_Linq
         {
             //Query 7: Вивести перший матч у 2023 році, в якому збірна України виграла.
 
-            FootballGame? g = null; // допиши запит
+            FootballGame? g = games // допиши запит
+                .Where(x =>
+                    x.Date.Year == 2023 &&
+                    (
+                        (x.Home_team == "Ukraine" && x.Home_score > x.Away_score) ||
+                        (x.Away_team == "Ukraine" && x.Away_score > x.Home_score)
+                    ))
+                .OrderBy(x => x.Date)
+                .FirstOrDefault();
 
 
             // Результат
             Console.WriteLine("\n======================== QUERY 7 ========================");
 
-            
+            if (g == null)
+            {
+                Console.WriteLine("Не знайдено матчу України з перемогою у 2023 році.");
+            }
+            else
+            {
+                Console.WriteLine($"{g.Date:yyyy-MM-dd}: {g.Home_team} {g.Home_score} - {g.Away_score} {g.Away_team} ({g.Tournament})");
+            }
+
         }
 
         // Запит 8
