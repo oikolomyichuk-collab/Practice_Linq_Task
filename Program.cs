@@ -1,6 +1,8 @@
 ﻿using Newtonsoft.Json;
-using System.Diagnostics.Metrics;
-using System.Text.RegularExpressions;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 
 namespace Practice_Linq
 {
@@ -8,7 +10,7 @@ namespace Practice_Linq
     {
         static void Main(string[] args)
         {
-            string path = @"../../../data/results_2010.json";
+            string path = @"C:\Users\korsa\Desktop\1\Practice_Linq_Task-master\data\results_2010.json";
 
             List<FootballGame> games = ReadFromFileJson(path);
 
@@ -32,19 +34,15 @@ namespace Practice_Linq
             Query15(games);
         }
 
-
         // Десеріалізація json-файлу у колекцію List<FootballGame>
         static List<FootballGame> ReadFromFileJson(string path)
         {
-
             var reader = new StreamReader(path);
             string jsondata = reader.ReadToEnd();
 
             List<FootballGame> games = JsonConvert.DeserializeObject<List<FootballGame>>(jsondata);
 
-
             return games;
-
         }
 
 
@@ -57,16 +55,10 @@ namespace Practice_Linq
                 .Where(g => g.Country == "Ukraine" && g.Date.Year == 2012)
                 .OrderBy(g => g.Date);
 
-            // Результат
             Console.WriteLine("\n======================== QUERY 1 ========================");
 
-            //foreach
             foreach (var g in selectedGames)
-            {
-                Console.WriteLine($"{g.Date:yyyy-MM-dd}: {g.Home_team} {g.Home_score} - {g.Away_score} {g.Away_team} ({g.Tournament}, {g.City})");
-            }
-
-
+                Console.WriteLine($"{g.Date:dd.MM.yyyy} {g.Home_team} - {g.Away_team}, Score: {g.Home_score} - {g.Away_score}, Country: {g.Country}");
         }
 
         // Запит 2
@@ -74,23 +66,15 @@ namespace Practice_Linq
         {
             //Query 2: Вивести Friendly матчі збірної Італії, які вона провела з 2020 року.  
 
-            var selectedGames = games // допиши запит
-                .Where(g =>
-                    g.Tournament == "Friendly" &&
-                    g.Date.Year >= 2020 &&
-                    (g.Home_team == "Italy" || g.Away_team == "Italy"))
+            var selectedGames = games
+                .Where(g => g.Tournament == "Friendly" && g.Date.Year >= 2020 &&
+                           (g.Home_team == "Italy" || g.Away_team == "Italy"))
                 .OrderBy(g => g.Date);
 
-
-            // Результат
             Console.WriteLine("\n======================== QUERY 2 ========================");
 
-            //foreach
             foreach (var g in selectedGames)
-            {
-                Console.WriteLine($"{g.Date:yyyy-MM-dd}: {g.Home_team} {g.Home_score} - {g.Away_score} {g.Away_team} ({g.City}, {g.Country})");
-            }
-
+                Console.WriteLine($"{g.Date:dd.MM.yyyy} {g.Home_team} - {g.Away_team}, Score: {g.Home_score} - {g.Away_score}, Country: {g.Country}");
         }
 
         // Запит 3
@@ -98,45 +82,34 @@ namespace Practice_Linq
         {
             //Query 3: Вивести всі домашні матчі збірної Франції за 2021 рік, де вона зіграла у нічию.
 
-            var selectedGames = games // допиши запит
-                .Where(g =>
-                    g.Date.Year == 2021 &&
-                    g.Home_team == "France" &&
-                    g.Home_score == g.Away_score)
+            var selectedGames = games
+                .Where(g => g.Date.Year == 2021
+                            && g.Home_team == "France"
+                            && g.Country == "France"
+                            && g.Home_score == g.Away_score)
                 .OrderBy(g => g.Date);
 
-            // Результат
             Console.WriteLine("\n======================== QUERY 3 ========================");
 
-            //foreach
             foreach (var g in selectedGames)
-            {
-                Console.WriteLine($"{g.Date:yyyy-MM-dd}: France {g.Home_score} - {g.Away_score} {g.Away_team} ({g.Tournament})");
-            }
+                Console.WriteLine($"{g.Date:dd.MM.yyyy} {g.Home_team} - {g.Away_team}, Score: {g.Home_score} - {g.Away_score}, Country: {g.Country}");
         }
+
 
         // Запит 4
         static void Query4(List<FootballGame> games)
         {
             //Query 4: Вивести всі матчі збірної Германії з 2018 року по 2020 рік (включно), в яких вона на виїзді програла.
 
-            var selectedGames = games // допиши запит
-             .Where(g =>
-                    g.Away_team == "Germany" &&
-                    g.Date.Year >= 2018 &&
-                    g.Date.Year <= 2020 &&
-                    g.Away_score < g.Home_score)
+            var selectedGames = games
+                .Where(g => g.Away_team == "Germany" && g.Date.Year >= 2018 && g.Date.Year <= 2020 &&
+                            g.Away_score < g.Home_score)
                 .OrderBy(g => g.Date);
 
-            // Результат
             Console.WriteLine("\n======================== QUERY 4 ========================");
 
-            //foreach
             foreach (var g in selectedGames)
-            {
-                Console.WriteLine($"{g.Date:yyyy-MM-dd}: {g.Home_team} {g.Home_score} - {g.Away_score} Germany ({g.Tournament})");
-            }
-
+                Console.WriteLine($"{g.Date:dd.MM.yyyy} {g.Home_team} - {g.Away_team}, Score: {g.Home_score} - {g.Away_score}, Country: {g.Country}");
         }
 
         // Запит 5
@@ -144,26 +117,16 @@ namespace Practice_Linq
         {
             //Query 5: Вивести всі кваліфікаційні матчі (UEFA Euro qualification), які відбулися у Києві чи у Харкові, а також за умови перемоги української збірної.
 
-            var selectedGames = games // допиши запит
-                .Where(g =>
-                    g.Tournament == "UEFA Euro qualification" &&
-                    (g.City == "Kyiv" || g.City == "Kharkiv") &&
-                    (
-                        (g.Home_team == "Ukraine" && g.Home_score > g.Away_score) ||
-                        (g.Away_team == "Ukraine" && g.Away_score > g.Home_score)
-                    ))
-                .OrderBy(g => g.Date);
+            var selectedGames = games
+                .Where(g => g.Tournament == "UEFA Euro qualification" &&
+                           (g.City == "Kyiv" || g.City == "Kharkiv") &&
+                           ((g.Home_team == "Ukraine" && g.Home_score > g.Away_score) ||
+                            (g.Away_team == "Ukraine" && g.Away_score > g.Home_score)));
 
-
-            // Результат
             Console.WriteLine("\n======================== QUERY 5 ========================");
 
-            //foreach
             foreach (var g in selectedGames)
-            {
-                Console.WriteLine($"{g.Date:yyyy-MM-dd}: {g.Home_team} {g.Home_score} - {g.Away_score} {g.Away_team} ({g.City})");
-            }
-
+                Console.WriteLine($"{g.Date:dd.MM.yyyy} {g.Home_team} - {g.Away_team}, Score: {g.Home_score} - {g.Away_score}, Country: {g.Country}");
         }
 
         // Запит 6
@@ -172,22 +135,15 @@ namespace Practice_Linq
             //Query 6: Вивести всі матчі останнього чемпіоната світу з футболу (FIFA World Cup), починаючи з чвертьфіналів (тобто останні 8 матчів).
             //Матчі мають відображатися від фіналу до чвертьфіналів (тобто у зворотній послідовності).
 
-            var selectedGames = games // допиши запит
+            var selectedGames = games
                 .Where(g => g.Tournament == "FIFA World Cup" && g.Date.Year == 2022)
                 .OrderByDescending(g => g.Date)
-                .ThenByDescending(g => g.Home_score + g.Away_score)
                 .Take(8);
 
-
-            // Результат
             Console.WriteLine("\n======================== QUERY 6 ========================");
 
-            //foreach
             foreach (var g in selectedGames)
-            {
-                Console.WriteLine($"{g.Date:yyyy-MM-dd}: {g.Home_team} {g.Home_score} - {g.Away_score} {g.Away_team} ({g.City}, {g.Country})");
-            }
-
+                Console.WriteLine($"{g.Date:dd.MM.yyyy} {g.Home_team} - {g.Away_team}, Score: {g.Home_score} - {g.Away_score}, Country: {g.Country}");
         }
 
         // Запит 7
@@ -195,29 +151,19 @@ namespace Practice_Linq
         {
             //Query 7: Вивести перший матч у 2023 році, в якому збірна України виграла.
 
-            FootballGame? g = games // допиши запит
-                .Where(x =>
-                    x.Date.Year == 2023 &&
-                    (
-                        (x.Home_team == "Ukraine" && x.Home_score > x.Away_score) ||
-                        (x.Away_team == "Ukraine" && x.Away_score > x.Home_score)
-                    ))
-                .OrderBy(x => x.Date)
+            var match = games
+                .Where(g => g.Date.Year == 2023 &&
+                           ((g.Home_team == "Ukraine" && g.Home_score > g.Away_score) ||
+                            (g.Away_team == "Ukraine" && g.Away_score > g.Home_score)))
+                .OrderBy(g => g.Date)
                 .FirstOrDefault();
 
-
-            // Результат
             Console.WriteLine("\n======================== QUERY 7 ========================");
 
-            if (g == null)
-            {
-                Console.WriteLine("Не знайдено матчу України з перемогою у 2023 році.");
-            }
+            if (match != null)
+                Console.WriteLine($"{match.Date:dd.MM.yyyy} {match.Home_team} - {match.Away_team}, Score: {match.Home_score} - {match.Away_score}, Country: {match.Country}");
             else
-            {
-                Console.WriteLine($"{g.Date:yyyy-MM-dd}: {g.Home_team} {g.Home_score} - {g.Away_score} {g.Away_team} ({g.Tournament})");
-            }
-
+                Console.WriteLine("null");
         }
 
         // Запит 8
@@ -226,33 +172,15 @@ namespace Practice_Linq
             //Query 8: Перетворити всі матчі Євро-2012 (UEFA Euro), які відбулися в Україні, на матчі з наступними властивостями:
             // MatchYear - рік матчу, Team1 - назва приймаючої команди, Team2 - назва гостьової команди, Goals - сума всіх голів за матч
 
-            var selectedGames = games // допиши запит
-                .Where(g =>
-                    g.Tournament == "UEFA Euro" &&
-                    g.Date.Year == 2012 &&
-                    g.Country == "Ukraine")
-                .Select(g => new
-                {
-                    MatchYear = g.Date.Year,
-                    Team1 = g.Home_team,
-                    Team2 = g.Away_team,
-                    Goals = g.Home_score + g.Away_score
-                })
-                .OrderBy(m => m.Team1)
-                .ThenBy(m => m.Team2);
+            var selectedGames = games
+                .Where(g => g.Tournament == "UEFA Euro" && g.Date.Year == 2012 && g.Country == "Ukraine")
+                .Select(g => new { g.Date.Year, g.Home_team, g.Away_team, Goals = g.Home_score + g.Away_score });
 
-
-            // Результат
             Console.WriteLine("\n======================== QUERY 8 ========================");
 
-            //foreach
-            foreach (var m in selectedGames)
-            {
-                Console.WriteLine($"{m.MatchYear}: {m.Team1} - {m.Team2}, Goals = {m.Goals}");
-            }
-
+            foreach (var g in selectedGames)
+                Console.WriteLine($"{g.Year} {g.Home_team} - {g.Away_team}, Goals: {g.Goals}");
         }
-
 
         // Запит 9
         static void Query9(List<FootballGame> games)
@@ -260,33 +188,20 @@ namespace Practice_Linq
             //Query 9: Перетворити всі матчі UEFA Nations League у 2023 році на матчі з наступними властивостями:
             // MatchYear - рік матчу, Game - назви обох команд через дефіс (першою - Home_team), Result - результат для першої команди (Win, Loss, Draw)
 
-            var selectedGames = games // допиши запит
-                .Where(g =>
-                    g.Tournament == "UEFA Nations League" &&
-                    g.Date.Year == 2023)
+            var selectedGames = games
+                .Where(g => g.Tournament == "UEFA Nations League" && g.Date.Year == 2023)
                 .Select(g => new
                 {
-                    MatchYear = g.Date.Year,
-                    Game = $"{g.Home_team} - {g.Away_team}",
-                    Result = g.Home_score > g.Away_score
-                                ? "Win"
-                                : g.Home_score < g.Away_score
-                                    ? "Loss"
-                                    : "Draw"
-                })
-                .OrderBy(m => m.MatchYear)
-                .ThenBy(m => m.Game);
+                    g.Date.Year,
+                    Game = $"{g.Home_team}-{g.Away_team}",
+                    Result = g.Home_score > g.Away_score ? "Win" :
+                             g.Home_score < g.Away_score ? "Loss" : "Draw"
+                });
 
-
-            // Результат
             Console.WriteLine("\n======================== QUERY 9 ========================");
 
-            //foreach
-            foreach (var m in selectedGames)
-            {
-                Console.WriteLine($"{m.MatchYear}: {m.Game}, Result = {m.Result}");
-            }
-
+            foreach (var g in selectedGames)
+                Console.WriteLine($"{g.Year} {g.Game}, Result for team1: {g.Result}");
         }
 
         // Запит 10
@@ -294,26 +209,16 @@ namespace Practice_Linq
         {
             //Query 10: Вивести з 5-го по 10-тий (включно) матчі Gold Cup, які відбулися у липні 2023 р.
 
-            var selectedGames = games // допиши запит
-                .Where(g =>
-                    g.Tournament == "Gold Cup" &&
-                    g.Date.Year == 2023 &&
-                    g.Date.Month == 7)
+            var selectedGames = games
+                .Where(g => g.Tournament == "Gold Cup" && g.Date.Year == 2023 && g.Date.Month == 7)
                 .OrderBy(g => g.Date)
-                .ThenBy(g => g.Home_team)
-                .Skip(4) 
+                .Skip(4)
                 .Take(6);
 
-
-            // Результат
             Console.WriteLine("\n======================== QUERY 10 ========================");
 
-            //foreach
             foreach (var g in selectedGames)
-            {
-                Console.WriteLine($"{g.Date:yyyy-MM-dd}: {g.Home_team} {g.Home_score} - {g.Away_score} {g.Away_team}");
-            }
-
+                Console.WriteLine($"{g.Date:dd.MM.yyyy} {g.Home_team} - {g.Away_team}, Score: {g.Home_score} - {g.Away_score}, Country: {g.Country}");
         }
 
         // Запит 11
@@ -321,24 +226,17 @@ namespace Practice_Linq
         {
             //Query 11: Вивести 10 країн (без повторів) з сортуваннях від A до Z, в яких проводилися матчі у 2020 році.    
 
-            var selectedGames = games // допиши запит
+            var selectedCountries = games
                 .Where(g => g.Date.Year == 2020)
                 .Select(g => g.Country)
                 .Distinct()
                 .OrderBy(c => c)
                 .Take(10);
 
-
-            // Результат
             Console.WriteLine("\n======================== QUERY 11 ========================");
 
-            //foreach
-            foreach (var country in selectedGames)
-            {
-                Console.WriteLine(country);
-            }
-
-
+            foreach (var c in selectedCountries)
+                Console.WriteLine(c);
         }
 
         // Запит 12
@@ -347,27 +245,17 @@ namespace Practice_Linq
             //Query 12: Вивести назви турнірів, кількість ігор яких з 2022 року більша за 200. Турніри відсортувати за кількістю ігор за спаданням.
             //Вихідні турніри повині мати властивості: Tournament - назва турніру, Count - кількість ігор.   
 
-            var selectedGames = games // допиши запит
+            var selectedGames = games
                 .Where(g => g.Date.Year >= 2022)
                 .GroupBy(g => g.Tournament)
-                .Select(g => new
-                {
-                    Tournament = g.Key,
-                    Count = g.Count()
-                })
+                .Select(g => new { Tournament = g.Key, Count = g.Count() })
                 .Where(t => t.Count > 200)
                 .OrderByDescending(t => t.Count);
 
-
-            // Результат
             Console.WriteLine("\n======================== QUERY 12 ========================");
 
-            //foreach
-            foreach (var t in selectedGames)
-            {
-                Console.WriteLine($"{t.Tournament}: {t.Count} games");
-            }
-
+            foreach (var g in selectedGames)
+                Console.WriteLine($"{g.Tournament} - {g.Count}");
         }
 
         // Запит 13
@@ -376,29 +264,18 @@ namespace Practice_Linq
             //Query 13: Вивести ТОП-3 найпопулярніши країни для проведення матчів на нейтральному полі.
             //Вихідні країни повині мати властивості: Country - назва країни, Count - кількість ігор.  
 
-            var selectedGames = games // допиши запит
+            var selectedGames = games
                 .Where(g => g.Neutral)
                 .GroupBy(g => g.Country)
-                .Select(g => new
-                {
-                    Country = g.Key,
-                    Count = g.Count()
-                })
-                .OrderByDescending(c => c.Count)
+                .Select(g => new { Country = g.Key, Count = g.Count() })
+                .OrderByDescending(g => g.Count)
                 .Take(3);
 
-
-            // Результат
             Console.WriteLine("\n======================== QUERY 13 ========================");
 
-            //foreach
-            foreach (var c in selectedGames)
-            {
-                Console.WriteLine($"{c.Country}: {c.Count} games");
-            }
-
+            foreach (var g in selectedGames)
+                Console.WriteLine($"{g.Country} - {g.Count}");
         }
-
 
         // Запит 14
         static void Query14(List<FootballGame> games)
@@ -406,28 +283,17 @@ namespace Practice_Linq
             //Query 14: Вивести ТОП-5 турнірів за середньою результативністю (результативність - сума забитих м'ячів).
             //Вихідні турніри повині мати властивості: Tournament - назва турніру, AvgGoals - середня результативність.   
 
-            var selectedGames = games // допиши запит
+            var selectedGames = games
                 .GroupBy(g => g.Tournament)
-                .Select(g => new
-                {
-                    Tournament = g.Key,
-                    AvgGoals = g.Average(x => x.Home_score + x.Away_score)
-                })
-                .OrderByDescending(t => t.AvgGoals)
+                .Select(g => new { Tournament = g.Key, AvgGoals = g.Average(x => x.Home_score + x.Away_score) })
+                .OrderByDescending(g => g.AvgGoals)
                 .Take(5);
 
-
-            // Результат
             Console.WriteLine("\n======================== QUERY 14 ========================");
 
-            //foreach
-            foreach (var t in selectedGames)
-            {
-                Console.WriteLine($"{t.Tournament}: AvgGoals = {t.AvgGoals:F2}");
-            }
-
+            foreach (var g in selectedGames)
+                Console.WriteLine($"{g.Tournament} - {g.AvgGoals:0.00}");
         }
-
 
         // Запит 15 (**)
         static void Query15(List<FootballGame> games)
@@ -435,29 +301,18 @@ namespace Practice_Linq
             //Query 15: Вивести команди відсортовані за алфавітом, які за вечь час зіграли всього 1 гру.
             //Вихідні команди повині мати властивості: Team - назва команди, Count - кількість ігор.  
 
-            var selectedGames = games // допиши запит
+            var selectedGames = games
                 .Select(g => g.Home_team)
                 .Concat(games.Select(g => g.Away_team))
                 .GroupBy(team => team)
-                .Select(g => new
-                {
-                    Team = g.Key,
-                    Count = g.Count()
-                })
-                .Where(t => t.Count == 1)
-                .OrderBy(t => t.Team);
+                .Select(g => new { Team = g.Key, Count = g.Count() })
+                .Where(g => g.Count == 1)
+                .OrderBy(g => g.Team);
 
-
-            // Результат
             Console.WriteLine("\n======================== QUERY 15 ========================");
 
-            //foreach
-            foreach (var t in selectedGames)
-            {
-                Console.WriteLine($"{t.Team}: {t.Count} game");
-            }
-
+            foreach (var g in selectedGames)
+                Console.WriteLine($"{g.Team} - {g.Count}");
         }
-
     }
 }
